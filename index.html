@@ -96,6 +96,24 @@
   </nav>
 </aside>
 
+<!-- ============ PROVIDER PORTAL HEADER (matches AppPageLayout: title + ProviderSearch + profile) ============ -->
+<header class="hidden xl:flex sticky top-0 z-40 items-center gap-4 h-[70px] px-8 bg-white border-b border-border-default">
+  <h1 class="text-[20px] font-medium text-title-black m-0 shrink-0">Patients</h1>
+  <div class="flex-1"></div>
+  <div class="relative w-full max-w-[480px]">
+    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-subtle">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
+    </span>
+    <input id="header-search" type="text" placeholder="Search…" class="w-full h-10 pl-9 pr-14 rounded-lg border border-border-default text-sm placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-primary/20" />
+    <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-medium text-subtle bg-gray-100 border border-border-default rounded px-1.5 py-0.5">⌘K</span>
+  </div>
+  <div class="flex items-center gap-2 shrink-0 cursor-pointer">
+    <div class="h-9 w-9 rounded-full bg-primary text-white flex items-center justify-center text-sm font-semibold">BP</div>
+    <span class="text-sm font-medium text-title-black">Bryce Piro</span>
+    <svg class="h-4 w-4 text-subtle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+  </div>
+</header>
+
 <!-- ============ TOP BAR / VIEW TOGGLE ============ -->
 <div class="max-w-[1100px] mx-auto px-4 pt-6">
   <div class="flex items-center gap-2 mb-4">
@@ -157,7 +175,7 @@
   </div>
 
   <!-- Sticky scrollspy nav -->
-  <nav id="spy-nav" class="sticky top-0 z-20 bg-dashboard-background/95 backdrop-blur border-b border-border-default mb-4">
+  <nav id="spy-nav" class="sticky top-0 xl:top-[70px] z-20 bg-dashboard-background/95 backdrop-blur border-b border-border-default mb-4">
     <ul class="flex gap-1 overflow-x-auto py-1">
       <li><a href="#sec-summary"     class="nav-link block px-4 py-3 text-sm font-semibold text-subtle border-b-[3px] border-transparent whitespace-nowrap hover:text-primary">AI Summary</a></li>
       <li><a href="#sec-vitals"      class="nav-link block px-4 py-3 text-sm font-semibold text-subtle border-b-[3px] border-transparent whitespace-nowrap hover:text-primary">Vitals</a></li>
@@ -652,6 +670,14 @@ Mild reflux esophagitis. Continue PPI, repeat endoscopy if symptoms persist.">
   document.getElementById('drawer-close').addEventListener('click', closeDrawer);
   drawerBackdrop.addEventListener('click', closeDrawer);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+
+  // ---- Header search ⌘K / Ctrl+K focus shortcut ----
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      document.getElementById('header-search')?.focus();
+    }
+  });
 
   // ---- Global filter (across all section tables) ----
   const filter = document.getElementById('global-filter');
