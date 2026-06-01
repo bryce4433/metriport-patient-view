@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Metriport Patient View — Design Spec</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Instrument Sans', 'sans-serif'] },
+        colors: {
+          primary: '#00417D',
+          primaryDark: '#003567',
+          periwinkle: '#5F41FF',
+          'border-default': '#EEEEEE',
+          'dashboard-background': '#F4F6F9',
+          'title-black': '#0A0A0A',
+          subtle: '#73777A',
+          'coral-red': '#FF6B6B',
+          'status-active': '#00B374',
+          'status-active-bg': '#E5FFEE',
+        },
+        boxShadow: { card: '1px 3px 5px 0px rgba(0,0,0,0.08)' },
+      },
+    },
+  };
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  [id^="sec-"] { scroll-margin-top: 150px; }
+  .nav-link.active { color: #00417D; border-color: #00417D; }
+  .code-chip { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+</head>
+<body class="bg-dashboard-background font-sans text-title-black xl:pl-[205px]">
+
+<!-- ============ MOCHI PROVIDER SIDEBAR (matches src/UtilityComponents/Sidebar.jsx) ============ -->
+<aside class="hidden xl:flex flex-col fixed top-0 left-0 h-full w-[205px] bg-primary z-50 px-4">
+  <div class="py-7 px-2 flex justify-center">
+    <img class="w-[135px] h-auto" src="MochiNewWhite.png" alt="Mochi" />
+  </div>
+  <nav class="flex-1 space-y-1">
+    <!-- Home -->
+    <a href="#" class="text-white hover:bg-[#85DAFE] flex items-center pl-[10px] pr-3 py-2 text-[15px] font-semibold rounded-[7px] gap-x-3.5">
+      <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5"/><path d="M5 10v10h14V10"/></svg>
+      <span class="flex-1">Home</span>
+    </a>
+    <!-- Notifications -->
+    <a href="#" class="text-white hover:bg-[#85DAFE] flex items-center pl-[10px] pr-3 py-2 text-[15px] font-semibold rounded-[7px] gap-x-3.5">
+      <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      <span class="flex-1">Notifications</span>
+      <span class="bg-white text-primary text-xs font-semibold px-[6px] py-[2px] rounded-full">3</span>
+    </a>
+    <!-- Calendar -->
+    <a href="#" class="text-white hover:bg-[#85DAFE] flex items-center pl-[10px] pr-3 py-2 text-[15px] font-semibold rounded-[7px] gap-x-3.5">
+      <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span class="flex-1">Calendar</span>
+    </a>
+    <!-- Profile -->
+    <a href="#" class="text-white hover:bg-[#85DAFE] flex items-center pl-[10px] pr-3 py-2 text-[15px] font-semibold rounded-[7px] gap-x-3.5">
+      <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+      <span class="flex-1">Profile</span>
+    </a>
+    <!-- Patients (active) -->
+    <a href="#" class="bg-[#85DAFE] text-white flex items-center pl-[10px] pr-3 py-2 text-[15px] font-semibold rounded-[7px] gap-x-3.5">
+      <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.3 2.9-5 6.5-5s6.5 1.7 6.5 5"/><path d="M17 4.5a3.5 3.5 0 0 1 0 7M18 15c2.5.4 4 2 4 5"/></svg>
+      <span class="flex-1">Patients</span>
+    </a>
+    <!-- Encounters -->
+    <a href="#" class="text-white hover:bg-[#85DAFE] flex items-center pl-[10px] pr-3 py-2 text-[15px] font-semibold rounded-[7px] gap-x-3.5">
+      <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8a2 2 0 0 1 2 2v14l-3-2-3 2-3-2-3 2V6a2 2 0 0 1 2-2z"/><path d="M9 8h6M9 12h6"/></svg>
+      <span class="flex-1">Encounters</span>
+    </a>
+    <!-- Messages -->
+    <a href="#" class="text-white hover:bg-[#85DAFE] flex items-center pl-[10px] pr-3 py-2 text-[15px] font-semibold rounded-[7px] gap-x-3.5">
+      <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg>
+      <span class="flex-1">Messages</span>
+      <span class="bg-white text-primary text-xs font-semibold px-[6px] py-[2px] rounded-full">5</span>
+    </a>
+    <!-- Requests -->
+    <a href="#" class="text-white hover:bg-[#85DAFE] flex items-center pl-[10px] pr-3 py-2 text-[15px] font-semibold rounded-[7px] gap-x-3.5">
+      <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13l-3-3M21 17H8l3 3"/></svg>
+      <span class="flex-1">Requests</span>
+      <span class="bg-white text-primary text-xs font-semibold px-[6px] py-[2px] rounded-full">2</span>
+    </a>
+  </nav>
+  <nav class="mb-12">
+    <a href="#" class="text-white hover:bg-[#85DAFE] flex items-center pl-[10px] pr-3 py-2 text-[15px] font-semibold rounded-[7px] gap-x-3.5">
+      <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+      <span class="flex-1">Sign Out</span>
+    </a>
+  </nav>
+</aside>
+
+<!-- ============ TOP BAR / VIEW TOGGLE ============ -->
+<div class="max-w-[1100px] mx-auto px-4 pt-6">
+  <div class="flex items-center gap-2 mb-4">
+    <div class="inline-flex rounded-xl bg-white border border-border-default p-1 shadow-card">
+      <button id="toggle-mochi" class="px-5 py-2 rounded-lg text-sm font-semibold text-subtle hover:text-primary transition">Mochi</button>
+      <button id="toggle-metriport" class="px-5 py-2 rounded-lg text-sm font-semibold bg-primary text-white transition">Metriport</button>
+    </div>
+    <span class="text-xs text-subtle ml-2">External longitudinal history via Metriport HIE networks</span>
+  </div>
+
+  <!-- ============ PATIENT HEADER (shared with Mochi view) ============ -->
+  <div class="bg-white rounded-xl border border-border-default shadow-card p-6 mb-4">
+    <div class="flex flex-wrap items-start gap-8">
+      <div>
+        <div class="text-[11px] uppercase tracking-wide text-subtle">Name</div>
+        <div class="text-lg font-semibold">David Bowie</div>
+      </div>
+      <div>
+        <div class="text-[11px] uppercase tracking-wide text-subtle">MRN</div>
+        <div class="text-base">7a3f9c21-8e4d-4b15-bb02</div>
+      </div>
+      <div>
+        <div class="text-[11px] uppercase tracking-wide text-subtle">DOB</div>
+        <div class="text-base">01/08/1947 (79 years)</div>
+      </div>
+      <div>
+        <div class="text-[11px] uppercase tracking-wide text-subtle">Sex</div>
+        <div class="text-base">M</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MOCHI PLACEHOLDER (shown when Mochi toggle active) ============ -->
+<div id="mochi-view" class="hidden max-w-[1100px] mx-auto px-4 pb-24">
+  <div class="bg-white rounded-xl border border-border-default shadow-card p-10 text-center">
+    <p class="text-lg font-semibold">Mochi view</p>
+    <p class="mt-1 text-sm text-subtle">The existing 8-tab patient detail (Patient Info, Documents, PA, Refill Requests, Visit History, Encounter History, Billing, Messages) renders here, unchanged. This spec focuses on the Metriport view.</p>
+  </div>
+</div>
+
+<!-- ============ METRIPORT VIEW ============ -->
+<div id="metriport-view" class="max-w-[1100px] mx-auto px-4 pb-24">
+
+  <!-- Sync status + actions -->
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+    <div class="flex items-center gap-2 text-sm text-subtle">
+      <span class="inline-block w-2 h-2 rounded-full bg-status-active"></span>
+      Synced from external networks · Last refreshed <span class="font-medium text-title-black">Mar 18, 2026</span>
+    </div>
+    <button class="px-4 py-2 rounded-lg border border-primary text-primary text-sm font-semibold hover:bg-primary hover:text-white transition">Refresh patient data</button>
+  </div>
+
+  <!-- Global filter -->
+  <div class="relative mb-4">
+    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-subtle">🔍</span>
+    <input id="global-filter" type="text" placeholder="Filter all sections..."
+      class="w-full bg-white border border-border-default rounded-xl pl-11 pr-4 py-3 text-sm shadow-card focus:outline-none focus:ring-2 focus:ring-primary/30" />
+  </div>
+
+  <!-- Sticky scrollspy nav -->
+  <nav id="spy-nav" class="sticky top-0 z-20 bg-dashboard-background/95 backdrop-blur border-b border-border-default mb-4">
+    <ul class="flex gap-1 overflow-x-auto py-1">
+      <li><a href="#sec-summary"     class="nav-link block px-4 py-3 text-sm font-semibold text-subtle border-b-[3px] border-transparent whitespace-nowrap hover:text-primary">AI Summary</a></li>
+      <li><a href="#sec-vitals"      class="nav-link block px-4 py-3 text-sm font-semibold text-subtle border-b-[3px] border-transparent whitespace-nowrap hover:text-primary">Vitals</a></li>
+      <li><a href="#sec-encounters"  class="nav-link block px-4 py-3 text-sm font-semibold text-subtle border-b-[3px] border-transparent whitespace-nowrap hover:text-primary">Encounters</a></li>
+      <li><a href="#sec-conditions"  class="nav-link block px-4 py-3 text-sm font-semibold text-subtle border-b-[3px] border-transparent whitespace-nowrap hover:text-primary">Conditions</a></li>
+      <li><a href="#sec-medications" class="nav-link block px-4 py-3 text-sm font-semibold text-subtle border-b-[3px] border-transparent whitespace-nowrap hover:text-primary">Medications</a></li>
+      <li><a href="#sec-allergies"   class="nav-link block px-4 py-3 text-sm font-semibold text-subtle border-b-[3px] border-transparent whitespace-nowrap hover:text-primary">Allergies</a></li>
+      <li><a href="#sec-family"      class="nav-link block px-4 py-3 text-sm font-semibold text-subtle border-b-[3px] border-transparent whitespace-nowrap hover:text-primary">Family History</a></li>
+      <li><a href="#sec-labs"        class="nav-link block px-4 py-3 text-sm font-semibold text-subtle border-b-[3px] border-transparent whitespace-nowrap hover:text-primary">Labs</a></li>
+      <li><a href="#sec-procedures"  class="nav-link block px-4 py-3 text-sm font-semibold text-subtle border-b-[3px] border-transparent whitespace-nowrap hover:text-primary">Procedures</a></li>
+    </ul>
+  </nav>
+
+  <!-- ===== AI SUMMARY ===== -->
+  <section id="sec-summary" class="section bg-white rounded-xl border border-border-default shadow-card p-6 mb-5">
+    <div class="flex items-center gap-2 mb-3">
+      <h2 class="text-lg font-semibold">AI Summary</h2>
+      <span class="text-[11px] font-medium text-periwinkle bg-periwinkle/10 px-2 py-0.5 rounded-full">Generated by Metriport</span>
+    </div>
+    <p data-row class="text-[15px] leading-7 text-gray-800">
+      David Bowie is a 79-year-old male (DOB: January 8, 1947) with type 2 diabetes mellitus on metformin and recently initiated semaglutide, essential hypertension controlled on lisinopril, mixed hyperlipidemia on atorvastatin (most recent LDL 78, HDL 41), class I obesity (BMI 31.2), stage 3a chronic kidney disease, gastroesophageal reflux disease, and obstructive sleep apnea on CPAP. Surgical history includes coronary artery stent placement (2019), right inguinal hernia repair, and right cataract extraction. Recent significant events include an emergency visit for atrial fibrillation with rapid ventricular response in December 2025 (rate controlled, anticoagulation started with apixaban) and an outpatient cardiology follow-up in January 2026 with a normal echocardiogram (ejection fraction 55%). He has a documented allergy to penicillin (hives) and no DNR or POLST forms on file. His most recent acute care was the December 2025 atrial fibrillation visit, with no inpatient hospitalizations documented.
+    </p>
+  </section>
+
+  <!-- ===== VITALS (glance, below AI Summary) ===== -->
+  <section id="sec-vitals" class="section bg-white rounded-xl border border-border-default shadow-card p-6 mb-5">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold">Vitals</h2>
+      <div class="inline-flex rounded-lg border border-border-default text-sm overflow-hidden">
+        <button id="vitals-metric" class="px-3 py-1.5 text-subtle hover:bg-gray-50">Metric</button>
+        <button id="vitals-imperial" class="px-3 py-1.5 bg-primary text-white">Imperial</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <div data-row class="rounded-xl border border-border-default p-4 flex flex-col">
+        <div class="text-xs text-subtle">Blood Pressure</div>
+        <div class="text-2xl font-semibold mt-1 leading-tight"><span class="vital-val" data-imperial="134/82" data-metric="134/82">134/82</span> <span class="text-sm font-normal text-subtle">mm[Hg]</span></div>
+        <div class="text-xs text-subtle mt-1">Last reading 2026-01-20</div>
+        <button class="vital-history mt-2 self-start text-xs font-semibold text-primary hover:underline" data-vital="bp">View all readings ▸</button>
+      </div>
+      <div data-row class="rounded-xl border border-border-default p-4 flex flex-col">
+        <div class="text-xs text-subtle">Heart Rate</div>
+        <div class="text-2xl font-semibold mt-1 leading-tight"><span class="vital-val" data-imperial="88" data-metric="88">88</span> <span class="text-sm font-normal text-subtle">/min</span></div>
+        <div class="text-xs text-subtle mt-1">Last reading 2025-12-14</div>
+        <button class="vital-history mt-2 self-start text-xs font-semibold text-primary hover:underline" data-vital="hr">View all readings ▸</button>
+      </div>
+      <div data-row class="rounded-xl border border-border-default p-4 flex flex-col">
+        <div class="text-xs text-subtle">Weight</div>
+        <div class="text-2xl font-semibold mt-1 leading-tight"><span class="vital-val" data-imperial="217 lbs" data-metric="98.5 kg">217 lbs</span></div>
+        <div class="text-xs text-subtle mt-1">Last reading 2026-02-03</div>
+        <button class="vital-history mt-2 self-start text-xs font-semibold text-primary hover:underline" data-vital="weight">View all readings ▸</button>
+      </div>
+      <div data-row class="rounded-xl border border-border-default p-4 flex flex-col">
+        <div class="text-xs text-subtle">Respiratory Rate</div>
+        <div class="text-2xl font-semibold mt-1 leading-tight"><span class="vital-val" data-imperial="18" data-metric="18">18</span> <span class="text-sm font-normal text-subtle">/min</span></div>
+        <div class="text-xs text-subtle mt-1">Last reading 2025-11-02</div>
+        <button class="vital-history mt-2 self-start text-xs font-semibold text-primary hover:underline" data-vital="resp">View all readings ▸</button>
+      </div>
+      <div data-row class="rounded-xl border border-border-default p-4 flex flex-col">
+        <div class="text-xs text-subtle">Pulse Ox</div>
+        <div class="text-2xl font-semibold mt-1 leading-tight"><span class="vital-val" data-imperial="96" data-metric="96">96</span> <span class="text-sm font-normal text-subtle">%</span></div>
+        <div class="text-xs text-subtle mt-1">Last reading 2025-11-02</div>
+        <button class="vital-history mt-2 self-start text-xs font-semibold text-primary hover:underline" data-vital="spo2">View all readings ▸</button>
+      </div>
+      <div data-row class="rounded-xl border border-border-default p-4 flex flex-col">
+        <div class="text-xs text-subtle">Temperature</div>
+        <div class="text-2xl font-semibold mt-1 leading-tight"><span class="vital-val" data-imperial="98.4 °F" data-metric="36.9 °C">98.4 °F</span></div>
+        <div class="text-xs text-subtle mt-1">Last reading 2025-11-02</div>
+        <button class="vital-history mt-2 self-start text-xs font-semibold text-primary hover:underline" data-vital="temp">View all readings ▸</button>
+      </div>
+    </div>
+    <button id="vitals-toggle-all" class="mt-4 text-sm font-semibold text-primary">Show all observations ▾</button>
+    <div id="vitals-all" class="hidden mt-4 overflow-x-auto border-t border-border-default pt-4">
+      <table class="w-full text-sm">
+        <thead><tr class="text-left text-subtle border-b border-border-default">
+          <th class="py-2 pr-4 font-medium">Observation</th><th class="py-2 pr-4 font-medium">Most Recent Value</th><th class="py-2 font-medium">Most Recent Date</th>
+        </tr></thead>
+        <tbody>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Blood Pressure</td><td class="py-3 pr-4 vital-val" data-imperial="134/82 mm[Hg]" data-metric="134/82 mm[Hg]">134/82 mm[Hg]</td><td class="py-3">2026-01-20</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Body weight</td><td class="py-3 pr-4 vital-val" data-imperial="217.0 lbs" data-metric="98.5 kg">217.0 lbs</td><td class="py-3">2026-02-03</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Body height</td><td class="py-3 pr-4 vital-val" data-imperial="5' 10&quot;" data-metric="178 cm">5' 10"</td><td class="py-3">2026-02-03</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Body mass index (BMI) [Ratio]</td><td class="py-3 pr-4 vital-val" data-imperial="31.2 kg/m2" data-metric="31.2 kg/m2">31.2 kg/m2</td><td class="py-3">2026-02-03</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Heart rate</td><td class="py-3 pr-4 vital-val" data-imperial="88 /min" data-metric="88 /min">88 /min</td><td class="py-3">2025-12-14</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Respiratory rate</td><td class="py-3 pr-4 vital-val" data-imperial="18 /min" data-metric="18 /min">18 /min</td><td class="py-3">2025-11-02</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Body temperature</td><td class="py-3 pr-4 vital-val" data-imperial="98.4 °F" data-metric="36.9 °C">98.4 °F</td><td class="py-3">2025-11-02</td></tr>
+          <tr data-row><td class="py-3 pr-4">Oxygen saturation in Arterial blood by Pulse oximetry</td><td class="py-3 pr-4 vital-val" data-imperial="96 %" data-metric="96 %">96 %</td><td class="py-3">2025-11-02</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== ENCOUNTERS ===== -->
+  <section id="sec-encounters" class="section bg-white rounded-xl border border-border-default shadow-card p-6 mb-5">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold">Encounters <span class="text-subtle font-normal">(147)</span></h2>
+      <span class="text-[11px] text-subtle">External · click a row to view note</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-subtle border-b border-border-default">
+            <th class="py-2 pr-4 font-medium">Date</th>
+            <th class="py-2 pr-4 font-medium">Type</th>
+            <th class="py-2 pr-4 font-medium">Specialty</th>
+            <th class="py-2 pr-4 font-medium">Reason</th>
+            <th class="py-2 pr-4 font-medium">Location</th>
+            <th class="py-2 font-medium"></th>
+          </tr>
+        </thead>
+        <tbody id="enc-body">
+          <tr data-row class="enc-row border-b border-border-default/60 hover:bg-gray-50 cursor-pointer"
+              data-title="Telehealth Visit"
+              data-sub="Progress Note · Endocrinology"
+              data-meta="2026-02-03|Lenox Hill Primary Care|External · via Metriport HIE"
+              data-note="SUBJECTIVE:
+79 y/o male here for diabetes and weight-management follow-up. Reports good adherence to metformin. Started semaglutide 0.25 mg weekly three weeks ago, tolerating well with mild nausea that is resolving.
+
+ASSESSMENT:
+- Type 2 diabetes mellitus, A1c 7.4% (improved from 7.9%)
+- Class I obesity, BMI 31.2
+- Stage 3a chronic kidney disease, stable
+
+PLAN:
+- Titrate semaglutide to 0.5 mg weekly in 4 weeks
+- Continue metformin 1000 mg BID
+- Recheck A1c and BMP in 3 months
+- Dietitian referral placed">
+            <td class="py-3 pr-4">2026-02-03</td><td class="py-3 pr-4">Telehealth Visit</td><td class="py-3 pr-4">Endocrinology</td><td class="py-3 pr-4">Diabetes / weight management</td><td class="py-3 pr-4">Lenox Hill Primary Care</td><td class="py-3 text-primary">View ▸</td>
+          </tr>
+
+          <tr data-row class="enc-row border-b border-border-default/60 hover:bg-gray-50 cursor-pointer"
+              data-title="Progress Notes"
+              data-sub="Progress Note · Cardiology"
+              data-meta="2026-01-20|Mount Sinai Cardiology|External · via Metriport HIE"
+              data-note="SUBJECTIVE:
+Follow-up after December ED visit for atrial fibrillation with RVR. Denies palpitations, chest pain, dyspnea, or syncope since discharge. Adherent to apixaban and metoprolol.
+
+OBJECTIVE:
+Vitals: BP 134/82, HR 78 regular. Echocardiogram today: normal LV size and function, EF 55%, no significant valvular disease.
+
+ASSESSMENT:
+- Paroxysmal atrial fibrillation, currently rate-controlled and in sinus rhythm
+- CHA2DS2-VASc 3, anticoagulation appropriate
+
+PLAN:
+- Continue apixaban 5 mg BID and metoprolol succinate 50 mg daily
+- Follow up in 6 months, sooner if symptoms recur">
+            <td class="py-3 pr-4">2026-01-20</td><td class="py-3 pr-4">Progress Notes</td><td class="py-3 pr-4">Cardiology</td><td class="py-3 pr-4">Atrial Fibrillation follow-up</td><td class="py-3 pr-4">Mount Sinai Cardiology</td><td class="py-3 text-primary">View ▸</td>
+          </tr>
+
+          <tr data-row class="enc-row border-b border-border-default/60 hover:bg-gray-50 cursor-pointer"
+              data-title="Emergency Visit"
+              data-sub="Emergency Department Note · Emergency Medicine"
+              data-meta="2025-12-14|NewYork-Presbyterian ED|External · via Metriport HIE"
+              data-note="CHIEF COMPLAINT:
+Palpitations.
+
+HPI:
+79 y/o male presents with 4 hours of palpitations and mild lightheadedness. No chest pain or syncope.
+
+ED COURSE:
+EKG showed atrial fibrillation with RVR, rate 142. Rate controlled with IV metoprolol, converting to a ventricular rate in the 80s. CHA2DS2-VASc 3; started on apixaban. Troponin negative x2.
+
+DISPOSITION:
+Discharged home in stable condition. Cardiology follow-up arranged.">
+            <td class="py-3 pr-4">2025-12-14</td>
+            <td class="py-3 pr-4"><span class="inline-flex items-center gap-1">Emergency Visit <span class="text-[10px] font-bold text-coral-red bg-coral-red/10 px-1.5 py-0.5 rounded">ER</span></span></td>
+            <td class="py-3 pr-4">Emergency Medicine</td><td class="py-3 pr-4">Palpitations / A-fib RVR</td><td class="py-3 pr-4">NewYork-Presbyterian ED</td><td class="py-3 text-primary">View ▸</td>
+          </tr>
+
+          <tr data-row class="enc-row border-b border-border-default/60 hover:bg-gray-50 cursor-pointer"
+              data-title="Progress Notes"
+              data-sub="Annual Wellness Visit · Internal Medicine"
+              data-meta="2025-11-02|Lenox Hill Primary Care|External · via Metriport HIE"
+              data-note="SUBJECTIVE:
+Annual wellness visit. No acute complaints. Chronic conditions stable.
+
+OBJECTIVE:
+Vitals stable. Physical exam unremarkable.
+
+ASSESSMENT / PLAN:
+- T2DM, HTN, HLD, CKD 3a, OSA on CPAP, GERD: all stable, continue current regimen
+- Age-appropriate screening up to date
+- Routine labs ordered">
+            <td class="py-3 pr-4">2025-11-02</td><td class="py-3 pr-4">Progress Notes</td><td class="py-3 pr-4">Internal Medicine</td><td class="py-3 pr-4">Annual physical / DM2</td><td class="py-3 pr-4">Lenox Hill Primary Care</td><td class="py-3 text-primary">View ▸</td>
+          </tr>
+
+          <tr data-row class="enc-row border-b border-border-default/60 hover:bg-gray-50 cursor-pointer"
+              data-title="Procedure Note"
+              data-sub="Endoscopy Report · Gastroenterology"
+              data-meta="2025-09-18|Manhattan GI Associates|External · via Metriport HIE"
+              data-note="PROCEDURE: Esophagogastroduodenoscopy (EGD).
+
+INDICATION: GERD with persistent symptoms despite PPI.
+
+FINDINGS:
+- Mild distal esophagitis (LA Grade A)
+- Small sliding hiatal hernia
+- Normal stomach and duodenum
+- Biopsies obtained; H. pylori negative
+
+IMPRESSION:
+Mild reflux esophagitis. Continue PPI, repeat endoscopy if symptoms persist.">
+            <td class="py-3 pr-4">2025-09-18</td><td class="py-3 pr-4">Procedure Note</td><td class="py-3 pr-4">Gastroenterology</td><td class="py-3 pr-4">EGD for GERD</td><td class="py-3 pr-4">Manhattan GI Associates</td><td class="py-3 text-primary">View ▸</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="flex justify-end mt-4 text-sm text-subtle gap-2"><span class="px-3 py-1 rounded border border-primary text-primary">1</span><span class="px-3 py-1">2</span><span class="px-3 py-1">3</span><span class="px-3 py-1">…</span><span class="px-3 py-1">15</span></div>
+  </section>
+
+  <!-- ===== CONDITIONS ===== -->
+  <section id="sec-conditions" class="section bg-white rounded-xl border border-border-default shadow-card p-6 mb-5">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold">Conditions <span class="text-subtle font-normal">(38)</span></h2>
+      <div class="inline-flex rounded-lg border border-border-default text-sm overflow-hidden">
+        <button class="px-3 py-1.5 bg-primary text-white">All</button>
+        <button class="px-3 py-1.5 text-subtle hover:bg-gray-50">Chronic</button>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="text-left text-subtle border-b border-border-default">
+          <th class="py-2 pr-4 font-medium">Condition</th><th class="py-2 pr-4 font-medium">Code</th><th class="py-2 pr-4 font-medium">First Seen</th><th class="py-2 font-medium">Last Seen</th>
+        </tr></thead>
+        <tbody>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4"><span class="inline-flex items-center gap-2">Type 2 diabetes mellitus <span class="text-[10px] font-bold text-periwinkle bg-periwinkle/10 px-1.5 py-0.5 rounded">CHRONIC</span></span></td><td class="py-3 pr-4"><span class="code-chip text-xs bg-gray-100 px-2 py-1 rounded">ICD-10 E11.9</span></td><td class="py-3 pr-4">2014-05-12</td><td class="py-3">2026-02-03</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4"><span class="inline-flex items-center gap-2">Essential hypertension <span class="text-[10px] font-bold text-periwinkle bg-periwinkle/10 px-1.5 py-0.5 rounded">CHRONIC</span></span></td><td class="py-3 pr-4"><span class="code-chip text-xs bg-gray-100 px-2 py-1 rounded">ICD-10 I10</span></td><td class="py-3 pr-4">2010-03-22</td><td class="py-3">2026-01-20</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4"><span class="inline-flex items-center gap-2">Atrial fibrillation <span class="text-[10px] font-bold text-periwinkle bg-periwinkle/10 px-1.5 py-0.5 rounded">CHRONIC</span></span></td><td class="py-3 pr-4"><span class="code-chip text-xs bg-gray-100 px-2 py-1 rounded">ICD-10 I48.91</span></td><td class="py-3 pr-4">2025-12-14</td><td class="py-3">2026-01-20</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4"><span class="inline-flex items-center gap-2">Mixed hyperlipidemia <span class="text-[10px] font-bold text-periwinkle bg-periwinkle/10 px-1.5 py-0.5 rounded">CHRONIC</span></span></td><td class="py-3 pr-4"><span class="code-chip text-xs bg-gray-100 px-2 py-1 rounded">ICD-10 E78.2</span></td><td class="py-3 pr-4">2011-08-14</td><td class="py-3">2025-11-02</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4"><span class="inline-flex items-center gap-2">Chronic kidney disease, stage 3a <span class="text-[10px] font-bold text-periwinkle bg-periwinkle/10 px-1.5 py-0.5 rounded">CHRONIC</span></span></td><td class="py-3 pr-4"><span class="code-chip text-xs bg-gray-100 px-2 py-1 rounded">ICD-10 N18.31</span></td><td class="py-3 pr-4">2022-06-09</td><td class="py-3">2026-01-20</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Obstructive sleep apnea</td><td class="py-3 pr-4"><span class="code-chip text-xs bg-gray-100 px-2 py-1 rounded">ICD-10 G47.33</span></td><td class="py-3 pr-4">2018-04-30</td><td class="py-3">2025-11-02</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Gastro-esophageal reflux disease</td><td class="py-3 pr-4"><span class="code-chip text-xs bg-gray-100 px-2 py-1 rounded">ICD-10 K21.9</span></td><td class="py-3 pr-4">2016-02-11</td><td class="py-3">2025-09-18</td></tr>
+          <tr data-row><td class="py-3 pr-4">Obesity, class I</td><td class="py-3 pr-4"><span class="code-chip text-xs bg-gray-100 px-2 py-1 rounded">ICD-10 E66.9</span></td><td class="py-3 pr-4">2013-07-19</td><td class="py-3">2026-02-03</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== MEDICATIONS ===== -->
+  <section id="sec-medications" class="section bg-white rounded-xl border border-border-default shadow-card p-6 mb-5">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold">Medications <span class="text-subtle font-normal">(12)</span></h2>
+      <span class="text-[11px] text-subtle">External — shown alongside, not merged with, Mochi-prescribed meds</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="text-left text-subtle border-b border-border-default">
+          <th class="py-2 pr-4 font-medium">Medication</th><th class="py-2 pr-4 font-medium">Dose</th><th class="py-2 pr-4 font-medium">Qty</th><th class="py-2 pr-4 font-medium">Code</th><th class="py-2 pr-4 font-medium">Last Fill</th><th class="py-2 font-medium">Date</th>
+        </tr></thead>
+        <tbody>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">metformin 1000 MG Oral Tablet</td><td class="py-3 pr-4">1000 mg</td><td class="py-3 pr-4">60 Each</td><td class="py-3 pr-4"><span class="code-chip text-xs bg-gray-100 px-2 py-1 rounded">RxNorm 861007</span></td><td class="py-3 pr-4">2026-02-15</td><td class="py-3">2026-02-15</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">semaglutide 0.25 MG/0.5ML Pen</td><td class="py-3 pr-4">0.25 mg</td><td class="py-3 pr-4">1 Pen</td><td class="py-3 pr-4"><span class="code-chip text-xs bg-gray-100 px-2 py-1 rounded">RxNorm 1991302</span></td><td class="py-3 pr-4">2026-02-10</td><td class="py-3">2026-02-10</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">lisinopril 20 MG Oral Tablet</td><td class="py-3 pr-4">20 mg</td><td class="py-3 pr-4">30 Each</td><td class="py-3 pr-4"><span class="code-chip text-xs bg-gray-100 px-2 py-1 rounded">RxNorm 314077</span></td><td class="py-3 pr-4">2026-01-30</td><td class="py-3">2026-01-30</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">atorvastatin 40 MG Oral Tablet</td><td class="py-3 pr-4">40 mg</td><td class="py-3 pr-4">30 Each</td><td class="py-3 pr-4"><span class="code-chip text-xs bg-gray-100 px-2 py-1 rounded">RxNorm 617312</span></td><td class="py-3 pr-4">2026-01-30</td><td class="py-3">2026-01-30</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">apixaban 5 MG Oral Tablet</td><td class="py-3 pr-4">5 mg</td><td class="py-3 pr-4">60 Each</td><td class="py-3 pr-4"><span class="code-chip text-xs bg-gray-100 px-2 py-1 rounded">RxNorm 1364445</span></td><td class="py-3 pr-4">2025-12-15</td><td class="py-3">2025-12-15</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">metoprolol succinate 50 MG ER Tablet</td><td class="py-3 pr-4">50 mg</td><td class="py-3 pr-4">30 Each</td><td class="py-3 pr-4"><span class="code-chip text-xs bg-gray-100 px-2 py-1 rounded">RxNorm 866924</span></td><td class="py-3 pr-4">2025-12-15</td><td class="py-3">2025-12-15</td></tr>
+          <tr data-row><td class="py-3 pr-4">omeprazole 20 MG Capsule</td><td class="py-3 pr-4">20 mg</td><td class="py-3 pr-4">30 Each</td><td class="py-3 pr-4"><span class="code-chip text-xs bg-gray-100 px-2 py-1 rounded">RxNorm 198051</span></td><td class="py-3 pr-4">2025-11-05</td><td class="py-3">2025-11-05</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== ALLERGIES ===== -->
+  <section id="sec-allergies" class="section bg-white rounded-xl border border-border-default shadow-card p-6 mb-5">
+    <h2 class="text-lg font-semibold mb-4">Allergies <span class="text-subtle font-normal">(3)</span></h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="text-left text-subtle border-b border-border-default">
+          <th class="py-2 pr-4 font-medium">Allergy</th><th class="py-2 pr-4 font-medium">Manifestation</th><th class="py-2 font-medium">First Seen</th>
+        </tr></thead>
+        <tbody>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Penicillin</td><td class="py-3 pr-4">Hives</td><td class="py-3">2009-06-15</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Penicillin</td><td class="py-3 pr-4">Hives</td><td class="py-3">2005-03-01</td></tr>
+          <tr data-row><td class="py-3 pr-4">Shellfish</td><td class="py-3 pr-4">Other (See Comments)</td><td class="py-3">2012-08-22</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== FAMILY HISTORY ===== -->
+  <section id="sec-family" class="section bg-white rounded-xl border border-border-default shadow-card p-6 mb-5">
+    <h2 class="text-lg font-semibold mb-4">Family Member History <span class="text-subtle font-normal">(10)</span></h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="text-left text-subtle border-b border-border-default">
+          <th class="py-2 pr-4 font-medium">Family Member</th><th class="py-2 pr-4 font-medium">Sex</th><th class="py-2 pr-4 font-medium">Conditions</th><th class="py-2 font-medium">Deceased</th>
+        </tr></thead>
+        <tbody>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Natural father</td><td class="py-3 pr-4">Male</td><td class="py-3 pr-4">Myocardial infarction, Hypertension</td><td class="py-3">Yes</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Natural mother</td><td class="py-3 pr-4">Female</td><td class="py-3 pr-4">Type 2 diabetes, Osteoporosis</td><td class="py-3">No</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Natural brother</td><td class="py-3 pr-4">Male</td><td class="py-3 pr-4">Acute pancreatitis, Hyperlipidemia</td><td class="py-3">No</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Natural sister</td><td class="py-3 pr-4">Female</td><td class="py-3 pr-4">Breast cancer, Hypertension</td><td class="py-3">No</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Natural son</td><td class="py-3 pr-4">Male</td><td class="py-3 pr-4">-</td><td class="py-3">-</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Natural daughter</td><td class="py-3 pr-4">Female</td><td class="py-3 pr-4">Asthma</td><td class="py-3">-</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Maternal grandfather</td><td class="py-3 pr-4">Male</td><td class="py-3 pr-4">Stroke</td><td class="py-3">Yes</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Maternal grandmother</td><td class="py-3 pr-4">Female</td><td class="py-3 pr-4">Type 2 diabetes</td><td class="py-3">Yes</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Paternal grandfather</td><td class="py-3 pr-4">Male</td><td class="py-3 pr-4">Coronary artery disease</td><td class="py-3">Yes</td></tr>
+          <tr data-row><td class="py-3 pr-4">Paternal grandmother</td><td class="py-3 pr-4">Female</td><td class="py-3 pr-4">Colon cancer</td><td class="py-3">Yes</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== LABS ===== -->
+  <section id="sec-labs" class="section bg-white rounded-xl border border-border-default shadow-card p-6 mb-5">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold">Labs <span class="text-subtle font-normal">(208)</span></h2>
+      <div class="flex items-center gap-2 text-sm text-subtle">
+        <span>Individual</span>
+        <span class="inline-block w-9 h-5 rounded-full bg-gray-200 relative"><span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow"></span></span>
+        <span>Panels</span>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="text-left text-subtle border-b border-border-default">
+          <th class="py-2 pr-4 font-medium">Observation</th><th class="py-2 pr-4 font-medium">Value</th><th class="py-2 pr-4 font-medium">Interpretation</th><th class="py-2 pr-4 font-medium">Reference Range</th><th class="py-2 font-medium">Date</th>
+        </tr></thead>
+        <tbody>
+          <tr data-row class="bg-red-100"><td class="py-3 pr-4">Hemoglobin A1c</td><td class="py-3 pr-4">7.4 %</td><td class="py-3 pr-4">high</td><td class="py-3 pr-4">4.0 - 5.6 %</td><td class="py-3">2026-02-03</td></tr>
+          <tr data-row class="bg-red-100"><td class="py-3 pr-4">Glucose [Mass/volume] in Serum</td><td class="py-3 pr-4">142 mg/dL</td><td class="py-3 pr-4">high</td><td class="py-3 pr-4">70 - 99 mg/dL</td><td class="py-3">2026-02-03</td></tr>
+          <tr data-row class="bg-green-100"><td class="py-3 pr-4">LDL Cholesterol</td><td class="py-3 pr-4">78 mg/dL</td><td class="py-3 pr-4">normal</td><td class="py-3 pr-4">&lt; 100 mg/dL</td><td class="py-3">2026-01-20</td></tr>
+          <tr data-row class="bg-green-100"><td class="py-3 pr-4">HDL Cholesterol</td><td class="py-3 pr-4">41 mg/dL</td><td class="py-3 pr-4">normal</td><td class="py-3 pr-4">&gt; 40 mg/dL</td><td class="py-3">2026-01-20</td></tr>
+          <tr data-row class="bg-red-100"><td class="py-3 pr-4">Triglycerides [Mass/volume] in Serum</td><td class="py-3 pr-4">168 mg/dL</td><td class="py-3 pr-4">high</td><td class="py-3 pr-4">&lt; 150 mg/dL</td><td class="py-3">2026-01-20</td></tr>
+          <tr data-row class="bg-red-100"><td class="py-3 pr-4">Creatinine [Mass/volume] in Serum</td><td class="py-3 pr-4">1.4 mg/dL</td><td class="py-3 pr-4">high</td><td class="py-3 pr-4">0.7 - 1.3 mg/dL</td><td class="py-3">2026-01-20</td></tr>
+          <tr data-row class="bg-red-100"><td class="py-3 pr-4">Glomerular filtration rate (eGFR)</td><td class="py-3 pr-4">52 mL/min/1.73m2</td><td class="py-3 pr-4">low</td><td class="py-3 pr-4">&gt;= 60 mL/min/1.73m2</td><td class="py-3">2026-01-20</td></tr>
+          <tr data-row class="bg-green-100"><td class="py-3 pr-4">Potassium [Moles/volume] in Serum</td><td class="py-3 pr-4">4.6 mmol/L</td><td class="py-3 pr-4">normal</td><td class="py-3 pr-4">3.5 - 5.1 mmol/L</td><td class="py-3">2026-01-20</td></tr>
+          <tr data-row class="bg-green-100"><td class="py-3 pr-4">Sodium [Moles/volume] in Serum</td><td class="py-3 pr-4">139 mmol/L</td><td class="py-3 pr-4">normal</td><td class="py-3 pr-4">135 - 145 mmol/L</td><td class="py-3">2026-01-20</td></tr>
+          <tr data-row class="bg-green-100"><td class="py-3 pr-4">Albumin [Mass/volume] in Serum</td><td class="py-3 pr-4">4.3 g/dL</td><td class="py-3 pr-4">normal</td><td class="py-3 pr-4">3.4 - 5.0 g/dL</td><td class="py-3">2026-01-20</td></tr>
+          <tr data-row class="bg-green-100"><td class="py-3 pr-4">Thyroid stimulating hormone (TSH)</td><td class="py-3 pr-4">2.1 mIU/L</td><td class="py-3 pr-4">normal</td><td class="py-3 pr-4">0.4 - 4.0 mIU/L</td><td class="py-3">2025-11-02</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="flex justify-end mt-4 text-sm text-subtle gap-2"><span class="px-3 py-1 rounded border border-primary text-primary">1</span><span class="px-3 py-1">2</span><span class="px-3 py-1">3</span><span class="px-3 py-1">…</span><span class="px-3 py-1">21</span></div>
+  </section>
+
+  <!-- ===== PROCEDURES ===== -->
+  <section id="sec-procedures" class="section bg-white rounded-xl border border-border-default shadow-card p-6 mb-5">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold">Procedures <span class="text-subtle font-normal">(57)</span></h2>
+      <button class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border-default text-sm text-subtle hover:bg-gray-50">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>
+        Filter
+      </button>
+    </div>
+    <div class="rounded-lg bg-gray-50 border border-border-default p-4 mb-4 text-sm">
+      <div class="font-semibold mb-1">Preventive screening summary</div>
+      <div class="text-gray-700">Colonoscopy: 2021-09 · Last lipid panel: 2026-01 · DEXA scan: 2024-05</div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="text-left text-subtle border-b border-border-default">
+          <th class="py-2 pr-4 font-medium">Procedure</th><th class="py-2 pr-4 font-medium">Type</th><th class="py-2 pr-4 font-medium">Body Region</th><th class="py-2 pr-4 font-medium">Date Performed</th><th class="py-2 pr-4 font-medium">Status</th><th class="py-2 font-medium">Report</th>
+        </tr></thead>
+        <tbody>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Comprehensive metabolic panel</td><td class="py-3 pr-4">Lab</td><td class="py-3 pr-4">-</td><td class="py-3 pr-4">2026-02-03</td><td class="py-3 pr-4">completed</td><td class="py-3"><a href="#" class="text-primary font-medium">View report ▸</a></td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Hemoglobin A1c measurement</td><td class="py-3 pr-4">Lab</td><td class="py-3 pr-4">-</td><td class="py-3 pr-4">2026-02-03</td><td class="py-3 pr-4">completed</td><td class="py-3 text-subtle">-</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Venipuncture</td><td class="py-3 pr-4">-</td><td class="py-3 pr-4">-</td><td class="py-3 pr-4">2026-02-03</td><td class="py-3 pr-4">unknown</td><td class="py-3 text-subtle">-</td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Echocardiography</td><td class="py-3 pr-4">Imaging</td><td class="py-3 pr-4">Heart</td><td class="py-3 pr-4">2026-01-20</td><td class="py-3 pr-4">completed</td><td class="py-3"><a href="#" class="text-primary font-medium">View report ▸</a></td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Electrocardiogram, routine ECG</td><td class="py-3 pr-4">ECG</td><td class="py-3 pr-4">Heart</td><td class="py-3 pr-4">2025-12-14</td><td class="py-3 pr-4">completed</td><td class="py-3"><a href="#" class="text-primary font-medium">View report ▸</a></td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Esophagogastroduodenoscopy (EGD)</td><td class="py-3 pr-4">Procedure</td><td class="py-3 pr-4">Upper GI</td><td class="py-3 pr-4">2025-09-18</td><td class="py-3 pr-4">completed</td><td class="py-3"><a href="#" class="text-primary font-medium">View report ▸</a></td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Colonoscopy</td><td class="py-3 pr-4">Procedure</td><td class="py-3 pr-4">Colon</td><td class="py-3 pr-4">2021-09-14</td><td class="py-3 pr-4">completed</td><td class="py-3"><a href="#" class="text-primary font-medium">View report ▸</a></td></tr>
+          <tr data-row class="border-b border-border-default/60"><td class="py-3 pr-4">Percutaneous coronary intervention (stent)</td><td class="py-3 pr-4">Procedure</td><td class="py-3 pr-4">Coronary artery</td><td class="py-3 pr-4">2019-11-03</td><td class="py-3 pr-4">completed</td><td class="py-3"><a href="#" class="text-primary font-medium">View report ▸</a></td></tr>
+          <tr data-row><td class="py-3 pr-4">Cataract extraction, right eye</td><td class="py-3 pr-4">Surgery</td><td class="py-3 pr-4">Eye</td><td class="py-3 pr-4">2020-02-14</td><td class="py-3 pr-4">completed</td><td class="py-3 text-subtle">-</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="text-center text-xs text-subtle mt-8">Design spec mockup. David Bowie is a fictional patient with entirely fabricated clinical data for demonstration purposes.</p>
+</div>
+
+<!-- ============ NOTE / REPORT SLIDE-OVER DRAWER ============ -->
+<div id="drawer" class="fixed inset-0 z-[60] invisible">
+  <div id="drawer-backdrop" class="absolute inset-0 bg-black/30 opacity-0 transition-opacity duration-300"></div>
+  <aside id="drawer-panel" class="absolute top-0 right-0 h-full w-full max-w-[640px] bg-white shadow-2xl flex flex-col translate-x-full transition-transform duration-300 ease-out">
+    <div class="flex items-start justify-between px-6 py-5 border-b border-border-default">
+      <div class="min-w-0">
+        <h3 id="drawer-title" class="text-xl font-semibold leading-tight"></h3>
+        <p id="drawer-sub" class="text-sm text-subtle mt-1"></p>
+        <div id="drawer-meta" class="flex flex-wrap gap-2 mt-3"></div>
+      </div>
+      <button id="drawer-close" class="shrink-0 ml-4 text-subtle hover:text-title-black rounded-full p-1 hover:bg-gray-100" aria-label="Close">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="flex-1 overflow-y-auto px-6 py-5">
+      <div id="drawer-body-label" class="text-[11px] uppercase tracking-wide text-subtle mb-2">Note</div>
+      <div id="drawer-body" class="rounded-xl border border-border-default bg-gray-50 p-5 text-[15px] leading-7 text-gray-800 whitespace-pre-wrap font-sans"></div>
+    </div>
+    <div id="drawer-footer" class="px-6 py-3 border-t border-border-default text-[11px] text-subtle">
+      Fetched on demand via Metriport Document API. Native viewer (PDF first).
+    </div>
+  </aside>
+</div>
+
+<script>
+  // ---- View toggle ----
+  const mochiBtn = document.getElementById('toggle-mochi');
+  const metriBtn = document.getElementById('toggle-metriport');
+  const mochiView = document.getElementById('mochi-view');
+  const metriView = document.getElementById('metriport-view');
+  function setActive(which) {
+    const on = 'bg-primary text-white';
+    const off = 'text-subtle hover:text-primary';
+    if (which === 'mochi') {
+      mochiBtn.className = 'px-5 py-2 rounded-lg text-sm font-semibold ' + on + ' transition';
+      metriBtn.className = 'px-5 py-2 rounded-lg text-sm font-semibold ' + off + ' transition';
+      mochiView.classList.remove('hidden'); metriView.classList.add('hidden');
+    } else {
+      metriBtn.className = 'px-5 py-2 rounded-lg text-sm font-semibold ' + on + ' transition';
+      mochiBtn.className = 'px-5 py-2 rounded-lg text-sm font-semibold ' + off + ' transition';
+      metriView.classList.remove('hidden'); mochiView.classList.add('hidden');
+    }
+  }
+  mochiBtn.addEventListener('click', () => setActive('mochi'));
+  metriBtn.addEventListener('click', () => setActive('metriport'));
+
+  // ---- Scrollspy ----
+  const links = Array.from(document.querySelectorAll('#spy-nav .nav-link'));
+  const sections = links.map(l => document.querySelector(l.getAttribute('href')));
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const id = '#' + e.target.id;
+        links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === id));
+      }
+    });
+  }, { rootMargin: '-140px 0px -70% 0px', threshold: 0 });
+  sections.forEach(s => s && spy.observe(s));
+
+  // ---- Note / report slide-over drawer ----
+  const drawer = document.getElementById('drawer');
+  const drawerPanel = document.getElementById('drawer-panel');
+  const drawerBackdrop = document.getElementById('drawer-backdrop');
+
+  function openDrawer({ title, sub, meta, note, bodyHtml, bodyLabel, footer }) {
+    document.getElementById('drawer-title').textContent = title || 'Document';
+    document.getElementById('drawer-sub').textContent = sub || '';
+    const metaEl = document.getElementById('drawer-meta');
+    metaEl.innerHTML = '';
+    (meta || '').split('|').filter(Boolean).forEach(m => {
+      const chip = document.createElement('span');
+      chip.className = 'text-xs bg-gray-100 text-gray-700 px-2.5 py-1 rounded-full';
+      chip.textContent = m;
+      metaEl.appendChild(chip);
+    });
+    const bodyEl = document.getElementById('drawer-body');
+    if (bodyHtml) { bodyEl.innerHTML = bodyHtml; } else { bodyEl.textContent = note || 'Document content renders here.'; }
+    document.getElementById('drawer-body-label').textContent = bodyLabel || 'Note';
+    document.getElementById('drawer-footer').textContent = footer || 'Fetched on demand via Metriport Document API. Native viewer (PDF first).';
+    drawer.classList.remove('invisible');
+    requestAnimationFrame(() => {
+      drawerBackdrop.classList.remove('opacity-0');
+      drawerPanel.classList.remove('translate-x-full');
+    });
+  }
+
+  function closeDrawer() {
+    drawerBackdrop.classList.add('opacity-0');
+    drawerPanel.classList.add('translate-x-full');
+    setTimeout(() => drawer.classList.add('invisible'), 300);
+  }
+
+  document.querySelectorAll('.enc-row').forEach(row => {
+    row.addEventListener('click', () => openDrawer({
+      title: row.dataset.title,
+      sub: row.dataset.sub,
+      meta: row.dataset.meta,
+      note: row.dataset.note,
+    }));
+  });
+
+  // "View report" links (procedures) open the same drawer
+  document.querySelectorAll('a').forEach(a => {
+    if (a.textContent.trim().startsWith('View report')) {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        const tr = a.closest('tr');
+        const cells = tr.querySelectorAll('td');
+        openDrawer({
+          title: cells[0]?.textContent.trim(),
+          sub: 'Diagnostic Report',
+          meta: [cells[3]?.textContent.trim(), 'External · via Metriport HIE'].filter(Boolean).join('|'),
+          note: 'Report document for ' + (cells[0]?.textContent.trim() || 'procedure') + ' renders here in the native viewer (PDF first), fetched on demand via the Metriport Document API.',
+        });
+      });
+    }
+  });
+
+  document.getElementById('drawer-close').addEventListener('click', closeDrawer);
+  drawerBackdrop.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+
+  // ---- Global filter (across all section tables) ----
+  const filter = document.getElementById('global-filter');
+  filter.addEventListener('input', () => {
+    const q = filter.value.trim().toLowerCase();
+    document.querySelectorAll('#metriport-view .section').forEach(section => {
+      const rows = section.querySelectorAll('[data-row]');
+      let anyVisible = false;
+      rows.forEach(r => {
+        const match = !q || r.textContent.toLowerCase().includes(q);
+        r.classList.toggle('hidden', !match);
+        if (match) anyVisible = true;
+      });
+      section.style.opacity = (q && !anyVisible) ? '0.4' : '1';
+    });
+  });
+
+  // ---- Vitals Metric / Imperial toggle ----
+  const vMetric = document.getElementById('vitals-metric');
+  const vImperial = document.getElementById('vitals-imperial');
+  function setUnits(system) {
+    document.querySelectorAll('.vital-val').forEach(td => {
+      td.textContent = td.getAttribute(system === 'metric' ? 'data-metric' : 'data-imperial');
+    });
+    const on = 'px-3 py-1.5 bg-primary text-white';
+    const off = 'px-3 py-1.5 text-subtle hover:bg-gray-50';
+    vMetric.className = system === 'metric' ? on : off;
+    vImperial.className = system === 'imperial' ? on : off;
+  }
+  vMetric.addEventListener('click', () => setUnits('metric'));
+  vImperial.addEventListener('click', () => setUnits('imperial'));
+
+  // ---- Vitals "show all observations" expander ----
+  const vToggleAll = document.getElementById('vitals-toggle-all');
+  const vAll = document.getElementById('vitals-all');
+  vToggleAll.addEventListener('click', () => {
+    const open = vAll.classList.toggle('hidden') === false;
+    vToggleAll.textContent = open ? 'Hide observations ▴' : 'Show all observations ▾';
+  });
+
+  // ---- Per-vital reading history (opens the drawer) ----
+  const vitalHistory = {
+    bp:     { label: 'Blood Pressure',   unit: 'mm[Hg]', rows: [['2026-01-20','134/82'],['2025-12-14','148/88'],['2025-11-02','132/80'],['2025-08-15','138/84'],['2025-05-02','130/78'],['2024-11-10','142/86']] },
+    hr:     { label: 'Heart Rate',       unit: '/min',   rows: [['2025-12-14','88'],['2025-11-02','74'],['2025-08-15','78'],['2025-05-02','70'],['2024-11-10','76']] },
+    weight: { label: 'Weight',           unit: 'lbs',    rows: [['2026-02-03','217'],['2025-11-02','224'],['2025-08-15','229'],['2025-05-02','232'],['2024-11-10','235']] },
+    resp:   { label: 'Respiratory Rate', unit: '/min',   rows: [['2025-11-02','18'],['2025-08-15','16'],['2025-05-02','16'],['2024-11-10','18']] },
+    spo2:   { label: 'Pulse Ox',         unit: '%',      rows: [['2025-11-02','96'],['2025-08-15','97'],['2025-05-02','95'],['2024-11-10','96']] },
+    temp:   { label: 'Temperature',      unit: '°F',     rows: [['2025-11-02','98.4'],['2025-08-15','98.6'],['2025-05-02','98.2'],['2024-11-10','99.1']] },
+  };
+  document.querySelectorAll('.vital-history').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const v = vitalHistory[btn.dataset.vital];
+      if (!v) return;
+      const rowsHtml = v.rows.map(([d, val]) =>
+        `<tr class="border-b border-border-default/60"><td class="py-2 pr-4">${d}</td><td class="py-2 font-medium">${val} ${v.unit}</td></tr>`
+      ).join('');
+      const html = `<table class="w-full text-sm bg-white rounded-lg"><thead><tr class="text-left text-subtle border-b border-border-default"><th class="py-2 pr-4 font-medium">Date</th><th class="py-2 font-medium">Value</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
+      openDrawer({
+        title: v.label,
+        sub: 'Observation history',
+        meta: [v.rows.length + ' readings', 'most recent ' + v.rows[0][0], 'External · via Metriport HIE'].join('|'),
+        bodyHtml: html,
+        bodyLabel: 'All readings',
+        footer: 'Observation history from external networks via Metriport.',
+      });
+    });
+  });
+</script>
+</body>
+</html>
